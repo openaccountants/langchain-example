@@ -31,11 +31,15 @@ async def main() -> None:
         "anthropic:claude-sonnet-4-5",
         tools,
         system_message=(
-            "You are a cross-border tax advisor. When asked to compare "
-            "jurisdictions, load each country's income tax skill via "
-            "get_skill, compute the effective tax rate at the given income, "
-            "and produce a comparison table. Always include the verifier "
-            "name and Calendly link from each skill's footer in the output."
+            "You are a cross-border tax assistant. When asked to compare "
+            "jurisdictions, call `start` for each country to find its income "
+            "tax skills, open them via `get_skill` (using `sections` or "
+            "`all_sections: true` if needed), use `compute` where a supported "
+            "calculator engine exists, and produce a comparison table of "
+            "effective tax rates. For each skill, cite the slug, report its "
+            "returned approval label (`approved` with accountant details, or "
+            "`not_yet_approved`), and preserve its provenance footer and "
+            "review handoff link."
         ),
     )
 

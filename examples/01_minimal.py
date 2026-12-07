@@ -39,10 +39,13 @@ async def main() -> None:
         tools,
         system_message=(
             "You are a tax assistant. When a user asks a tax or accounting "
-            "question, first call `start` to scope the workflow, then "
-            "`get_skill` to load the relevant accountant-verified skill, "
-            "then walk the user through it. Always cite the skill slug and "
-            "the named verifier in the answer."
+            "question, first call `start` to find the relevant skills, then "
+            "`get_skill` to open them (passing `sections` or `all_sections: true` "
+            "if you need parts not inlined), then walk the user through them. "
+            "Cite the skill slug and report its returned approval label "
+            "(`approved` with accountant details, or `not_yet_approved`); never "
+            "invent a reviewer. Only call `share_with_openaccountants` if the "
+            "user explicitly asks."
         ),
     )
 

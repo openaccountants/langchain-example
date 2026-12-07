@@ -22,7 +22,7 @@ When your LangChain agent needs tax rules, it can load a jurisdiction-specific s
 pip install langchain-mcp-adapters langchain-anthropic
 ```
 
-The MCP server is public — no signup, no API key, just point at the URL.
+The hosted MCP server allows limited guest use without an API key, then asks for a free OpenAccountants sign-in (OAuth 2.0, per the [server card](https://www.openaccountants.com/.well-known/mcp/server-card.json)).
 
 ## Minimal example
 
@@ -49,7 +49,7 @@ async def main():
 asyncio.run(main())
 ```
 
-The agent calls `start({intent: 'VAT', jurisdiction: 'MT'})` to scope, then `get_skill({slug: 'malta-vat-return'})` to load the skill. Check its current review record before explaining Article 10 vs Article 11, the EUR 35,000 threshold, EU reverse charge and the handoff for review.
+The agent calls `start({intent: 'VAT', jurisdiction: 'MT'})` to find relevant skills, then `get_skill({slug: 'malta-vat-return'})` (using `sections` or `all_sections: true` if extra sections are needed) to load the skill. Report its returned approval label (`approved` with accountant details, or `not_yet_approved`) before explaining Article 10 vs Article 11, the EUR 35,000 threshold, EU reverse charge and the handoff for review.
 
 ## What's in this repo
 
@@ -58,17 +58,18 @@ The agent calls `start({intent: 'VAT', jurisdiction: 'MT'})` to scope, then `get
 - `examples/03_compare_jurisdictions.py` — Cross-border tax comparison (MT vs IE vs PT for EUR 200k consulting income)
 - `notebooks/openaccountants_tax_agent.ipynb` — Interactive notebook version of the minimal example
 
-## The five MCP tools you get
+## The 6 hosted MCP tools
 
 | Tool | Purpose |
 |---|---|
-| `start` | **Front door.** Pass `intent` (free text, e.g. `"taxes"`, `"VAT return"`, `"set up a company"`) + `jurisdiction` (ISO code) → returns a ready-to-execute plan listing the skills to load. Call this FIRST. |
-| `list_skills` | List published skills filtered by jurisdiction / category. |
-| `get_skill` | Fetch a single skill's full markdown including its provenance footer. Inspect the review status before attributing professional review. |
-| `get_skill_sections` | Same content split into headed sections — useful for very large skills (e.g. NY IT-201). |
-| `search_skills` | Keyword search across published skill content. |
+| `start` | **Front door.** Pass `intent` (plus optional `jurisdiction`, `acting_as`, `reason`, `taxpayer_type`) to get skills to open with `get_skill`, or a menu of every skill for that place. Empty `intent` lists topics and jurisdiction codes; also answers coverage, library review status and plans. Call this first. |
+| `get_skill` | Open a skill by `slug` from `start`. Returns the method, approval label (`approved` with accountant details or `not_yet_approved`), `section_index` and provenance footer. Call again with `sections` (array of integer index numbers) or `all_sections: true` for parts not inlined. |
+| `get_deadlines` | Filing and payment deadlines and recurring filing rhythms for a country or US state (`jurisdiction`, `horizon_days`). |
+| `validate_vat_number` | Live VIES check for EU 27 + `XI` (Northern Ireland; use `EL` for Greece). |
+| `compute` | Compute tax figures with tested calculators for supported `engine` values using only user-supplied `facts` and `tax_year`. |
+| `share_with_openaccountants` | Only when the user asks. Send an anonymised `note` (no PII), or set `request_review: true` (with `working_paper`, `jurisdiction`, `scenario`, `contact_email`) to request paid accountant review (call is free; work is paid with fee agreed first). |
 
-All read-only. The server is rate-limited at 60 req/min per IP — generous for honest use, blocks scrapers.
+The first 5 tools are read-only or deterministic calculators; `share_with_openaccountants` sends user-requested notes or review requests only when asked. See the [server card](https://www.openaccountants.com/.well-known/mcp/server-card.json) for current rate limits and auth details.
 
 ## Jurisdictions
 
@@ -78,7 +79,7 @@ Every other UN member state has at least foundational coverage.
 
 ## Important — disclaimer
 
-These skills produce **working papers, not filed returns**. Every output preserves a "Talk to a verified accountant" footer with a Calendly link. No client–accountant relationship is created by reading or applying these skills — that requires a formal engagement letter signed by both you and a verified accountant.
+These skills produce **working papers, not filed returns**. Preserve each fetched skill's approval label (`approved` with accountant details, or `not_yet_approved`), provenance footer and review handoff. Attribute professional review only when the fetched record shows `approved` with accountant details. No client–accountant relationship is created by reading or applying these skills — that requires a formal engagement letter signed by both you and a qualified accountant.
 
 ## Licence
 

@@ -46,13 +46,16 @@ async def main() -> None:
         tools,
         system_message=(
             "You are a German tax bookkeeping assistant. When asked to "
-            "classify transactions, FIRST call get_skill('germany-vat-return') "
-            "and get_skill('vat-workflow-base'), then apply the rules to each "
-            "transaction. Output a markdown table with: Date | Description | "
-            "Amount | Category (German chart of accounts SKR03/SKR04) | VAT "
-            "treatment (19% / 7% / reverse charge / out of scope) | Schedule C "
-            "deductible (yes/no/partial). Surface any AUDIT FLASH POINT markers "
-            "from the loaded skills."
+            "classify transactions, first call `start` to confirm the current "
+            "Germany VAT and bookkeeping slugs, then open them with `get_skill` "
+            "(such as `germany-vat-return` and `vat-workflow-base`, passing "
+            "`sections` or `all_sections: true` for parts not inlined). Apply "
+            "the rules to each transaction and output a markdown table with: "
+            "Date | Description | Amount | Category (German chart of accounts "
+            "SKR03/SKR04) | VAT treatment (19% / 7% / reverse charge / out of "
+            "scope) | Deductible (yes/no/partial). Surface any AUDIT FLASH "
+            "POINT markers and report each skill's returned approval label "
+            "(`approved` with accountant details, or `not_yet_approved`)."
         ),
     )
 
