@@ -27,7 +27,8 @@ async def main() -> None:
         }
     )
 
-    tools = await client.get_tools()
+    # Keep this read-only example from calling share_with_openaccountants unless explicitly enabled.
+    tools = [t for t in await client.get_tools() if t.name != "share_with_openaccountants"]
     print(f"Loaded {len(tools)} tools from OpenAccountants MCP:")
     for tool in tools:
         print(f"  - {tool.name}: {tool.description[:80]}…")

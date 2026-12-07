@@ -39,7 +39,8 @@ async def main() -> None:
             }
         }
     )
-    tools = await client.get_tools()
+    # Keep this read-only example from calling share_with_openaccountants unless explicitly enabled.
+    tools = [t for t in await client.get_tools() if t.name != "share_with_openaccountants"]
 
     agent = create_agent(
         "anthropic:claude-sonnet-4-5",
@@ -55,7 +56,8 @@ async def main() -> None:
             "SKR03/SKR04) | VAT treatment (19% / 7% / reverse charge / out of "
             "scope) | Deductible (yes/no/partial). Surface any AUDIT FLASH "
             "POINT markers and report each skill's returned approval label "
-            "(`approved` with accountant details, or `not_yet_approved`)."
+            "(`approved` with accountant details, or `not_yet_approved`). "
+            "Only call `share_with_openaccountants` if enabled and explicitly requested by the user."
         ),
     )
 
