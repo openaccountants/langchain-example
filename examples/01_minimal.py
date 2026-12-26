@@ -38,7 +38,7 @@ async def main() -> None:
     agent = create_agent(
         "anthropic:claude-sonnet-4-5",
         tools,
-        system_message=(
+        system_prompt=(
             "You are a tax assistant. When a user asks a tax or accounting "
             "question, first call `start` to find the relevant skills, then "
             "`get_skill` to open them (passing `sections` or `all_sections: true` "

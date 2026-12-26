@@ -45,7 +45,7 @@ async def main() -> None:
     agent = create_agent(
         "anthropic:claude-sonnet-4-5",
         tools,
-        system_message=(
+        system_prompt=(
             "You are a German tax bookkeeping assistant. When asked to "
             "classify transactions, first call `start` to confirm the current "
             "Germany VAT and bookkeeping slugs, then open them with `get_skill` "
